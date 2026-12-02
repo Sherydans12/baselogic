@@ -16,6 +16,7 @@ export interface ContactWorkerEnv {
   CONTACT_DEV_MOCK?: string;
   TURNSTILE_SECRET_KEY?: string;
   CONTACT_RATE_LIMITER?: ContactRateLimiterBinding;
+  CONTACT_CONFIRMATION_RATE_LIMITER?: ContactRateLimiterBinding;
   RATE_LIMIT_KV?: ContactKvNamespaceBinding;
 }
 
@@ -110,7 +111,7 @@ function sanitizeUtmField(val: unknown, maxLen = 200): string {
   return stripControlChars(val, false).slice(0, maxLen);
 }
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const EMAIL_REGEX = /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i;
 const PHONE_REGEX = /^[0-9+\s()-]{6,25}$/;
 
 export function validateContactPayload(raw: ContactRequestPayload): {
@@ -305,7 +306,7 @@ export function buildInternalNotificationEmail(lead: ValidatedContactLead, refer
   html: string;
 } {
   const companyTag = lead.company ? ` (${lead.company})` : '';
-  const subject = `[Web BaseLogic] Nueva consulta: ${lead.projectType} — ${lead.name}${companyTag}`;
+  const subject = `[Web BaseLogic] [${referenceId}] Nueva consulta: ${lead.projectType} — ${lead.name}${companyTag}`;
   const timestamp = new Date().toLocaleString('es-CL', { timeZone: 'America/Santiago' });
 
   const utmSummary = [
@@ -365,7 +366,7 @@ export function buildInternalNotificationEmail(lead: ValidatedContactLead, refer
           </tr>
           <tr style="border-bottom:1px solid #f1f5f9;">
             <td style="font-weight:600;color:#475569;background:#f8fafc;">Correo (Reply-To)</td>
-            <td><a href="mailto:${escapeHtml(lead.email)}" style="color:#1e40af;font-weight:600;">${escapeHtml(lead.email)}</a></td>
+            <td><a href="mailto:${encodeURIComponent(lead.email).replace('%40', '@')}" style="color:#1e40af;font-weight:600;">${escapeHtml(lead.email)}</a></td>
           </tr>
           <tr style="border-bottom:1px solid #f1f5f9;">
             <td style="font-weight:600;color:#475569;background:#f8fafc;">Teléfono</td>
@@ -407,6 +408,136 @@ export function buildInternalNotificationEmail(lead: ValidatedContactLead, refer
 </html>`;
 
   return { subject, text, html };
+}
+
+export function buildContactConfirmationEmail(referenceId: string, replyAddress: string) {
+  const title = 'Recibimos tu consulta';
+  const subject = `${title} · BaseLogic [${referenceId}]`;
+  const intro = 'Gracias por contactar a BaseLogic. Nuestro equipo revisará tu solicitud y te responderá lo antes posible.';
+  const followUp = 'Si quieres agregar información, responde a este correo. Guarda tu referencia para que podamos encontrar tu consulta.';
+  const replyLink = `mailto:${replyAddress}?subject=${encodeURIComponent(`Seguimiento de mi consulta [${referenceId}]`)}`;
+  const text = [
+    title,
+    '',
+    intro,
+    '',
+    `Referencia de tu solicitud: ${referenceId}`,
+    '',
+    followUp,
+    '',
+    'Equipo BaseLogic',
+    replyAddress,
+    'https://baselogic.cl/',
+  ].join('\n');
+
+  const html = `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeHtml(subject)}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#eef3f8;color:#10243c;font-family:Arial,Helvetica,sans-serif;">
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">Te responderemos lo antes posible. Tu referencia es ${escapeHtml(referenceId)}.</div>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#eef3f8">
+    <tr><td align="center" style="padding:28px 12px;">
+      <!--[if mso]><table role="presentation" width="560" cellspacing="0" cellpadding="0"><tr><td><![endif]-->
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="max-width:560px;border-radius:16px;overflow:hidden;">
+        <tr><td bgcolor="#0b1728" style="border-top:4px solid #00e5ff;padding:22px 28px 34px;color:#ffffff;">
+          <a href="https://baselogic.cl/" style="display:inline-block;margin:0 0 19px;color:#ffffff;text-decoration:none;">
+            <img src="https://baselogic.cl/images/brand/baselogic-logo-dark.png" width="168" height="56" alt="BaseLogic" style="display:block;border:0;color:#ffffff;font-size:21px;font-weight:700;">
+          </a>
+          <h1 style="margin:0;color:#ffffff;font-size:34px;font-weight:700;letter-spacing:-0.8px;line-height:1.12;">${title}</h1>
+        </td></tr>
+        <tr><td style="padding:30px 28px 32px;">
+          <p style="margin:0 0 24px;color:#29435d;font-size:16px;line-height:1.65;">${intro}</p>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#edf7fc" style="border-radius:8px;">
+            <tr><td style="border-left:3px solid #008fa8;padding:15px 16px;">
+              <p style="margin:0 0 6px;color:#3e5971;font-size:13px;font-weight:700;line-height:1.4;">Referencia de tu solicitud</p>
+              <p style="margin:0;color:#0b2944;font-family:Consolas,'Courier New',monospace;font-size:17px;font-weight:700;line-height:1.4;overflow-wrap:anywhere;">${escapeHtml(referenceId)}</p>
+            </td></tr>
+          </table>
+          <p style="margin:22px 0 18px;color:#29435d;font-size:15px;line-height:1.6;">${followUp}</p>
+          <table role="presentation" cellspacing="0" cellpadding="0">
+            <tr><td bgcolor="#0b2944" style="border-radius:8px;">
+              <a href="${escapeHtml(replyLink)}" style="display:inline-block;border:12px solid #0b2944;border-left-width:16px;border-right-width:16px;color:#ffffff;font-size:14px;font-weight:700;line-height:1.4;text-decoration:none;">Añadir información</a>
+            </td></tr>
+          </table>
+        </td></tr>
+        <tr><td bgcolor="#f8fafc" style="border-top:1px solid #e3ebf3;padding:18px 28px;color:#40566c;font-size:13px;line-height:1.6;">
+          <strong style="color:#10243c;">Equipo BaseLogic</strong><br>
+          <a href="mailto:${escapeHtml(replyAddress)}" style="color:#155a76;text-decoration:underline;">${escapeHtml(replyAddress)}</a><br>
+          <a href="https://baselogic.cl/" style="color:#155a76;text-decoration:underline;">baselogic.cl</a>
+        </td></tr>
+      </table>
+      <!--[if mso]></td></tr></table><![endif]-->
+    </td></tr>
+  </table>
+</body>
+</html>`;
+
+  return { subject, text, html };
+}
+
+async function sendContactConfirmation(
+  recipient: string,
+  referenceId: string,
+  from: string,
+  replyTo: string,
+  env: ContactWorkerEnv,
+  customFetch: typeof fetch,
+): Promise<string | undefined> {
+  try {
+    // Limit acknowledgements to the same address across form submissions.
+    const limiter = env.CONTACT_CONFIRMATION_RATE_LIMITER;
+    if (limiter && !(await limiter.limit({ key: recipient })).success) {
+      console.warn('[contact-api] Confirmation rate limited', { referenceId });
+      return;
+    }
+  } catch {
+    console.error('[contact-api] Confirmation rate limiter unavailable', { referenceId });
+    return;
+  }
+
+  const body = JSON.stringify({
+    from,
+    to: [recipient],
+    reply_to: replyTo,
+    ...buildContactConfirmationEmail(referenceId, replyTo),
+    headers: {
+      'Auto-Submitted': 'auto-replied',
+      'X-Auto-Response-Suppress': 'All',
+    },
+    tags: [
+      { name: 'contact_reference', value: referenceId },
+      { name: 'notification_type', value: 'confirmation' },
+    ],
+  });
+  const headers = {
+    Authorization: `Bearer ${env.RESEND_API_KEY}`,
+    'Content-Type': 'application/json',
+    'Idempotency-Key': `contact-confirmation/${referenceId}`,
+  };
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await customFetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers,
+        body,
+        signal: AbortSignal.timeout(4000),
+      });
+      if (response.ok) {
+        const confirmation = (await response.json()) as { id?: string };
+        if (confirmation.id) return confirmation.id;
+      }
+      console.warn('[contact-api] Confirmation rejected', { referenceId, status: response.status });
+      if (response.status !== 429 && response.status < 500 && !response.ok) return;
+    } catch {
+      console.warn('[contact-api] Confirmation request failed', { referenceId, attempt: attempt + 1 });
+    }
+    if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
 }
 
 export async function handleContactRequest(
@@ -516,6 +647,9 @@ export async function handleContactRequest(
   let parsedBody: ContactRequestPayload;
   try {
     parsedBody = JSON.parse(rawBodyText) as ContactRequestPayload;
+    if (!parsedBody || typeof parsedBody !== 'object' || Array.isArray(parsedBody)) {
+      throw new TypeError('Contact payload must be an object');
+    }
   } catch {
     return new Response(
       JSON.stringify({
@@ -600,7 +734,7 @@ export async function handleContactRequest(
     }
   }
 
-  const referenceId = `BL-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+  const referenceId = `BL-${crypto.randomUUID().replaceAll('-', '').slice(0, 16).toUpperCase()}`;
   const emailContent = buildInternalNotificationEmail(validation.data, referenceId, clientIp);
 
   // Modo de prueba local controlada cuando CONTACT_DEV_MOCK === 'true' y no hay RESEND_API_KEY
@@ -645,19 +779,15 @@ export async function handleContactRequest(
         subject: emailContent.subject,
         text: emailContent.text,
         html: emailContent.html,
+        tags: [
+          { name: 'contact_reference', value: referenceId },
+          { name: 'notification_type', value: 'internal' },
+        ],
       }),
     });
 
     if (!resendResponse.ok) {
-      let providerErrorDetail = '';
-      try {
-        const errPayload = (await resendResponse.json()) as { name?: string; message?: string };
-        providerErrorDetail = errPayload.message || errPayload.name || '';
-      } catch {
-        // Ignorar error de parseo secundario
-      }
-
-      console.error('[contact-api] Resend API error:', resendResponse.status, providerErrorDetail);
+      console.error('[contact-api] Internal notification rejected', { referenceId, status: resendResponse.status });
 
       return new Response(
         JSON.stringify({
@@ -671,18 +801,29 @@ export async function handleContactRequest(
     }
 
     const resendData = (await resendResponse.json()) as { id?: string };
+    if (!resendData.id) throw new Error('Resend response is missing the internal email ID');
+
+    const confirmationEmailId = await sendContactConfirmation(
+      validation.data.email, referenceId, fromAddress, toAddress, env, customFetch,
+    );
+    console.info('[contact-api] Contact notification status', {
+      referenceId,
+      internalEmailId: resendData.id,
+      confirmationEmailId: confirmationEmailId || null,
+    });
 
     return new Response(
       JSON.stringify({
         ok: true,
         referenceId,
         emailId: resendData.id,
+        confirmationStatus: confirmationEmailId ? 'accepted' : 'unavailable',
         message: 'Tu consulta fue recibida por el equipo de BaseLogic.',
       }),
       { status: 200, headers },
     );
   } catch (error) {
-    console.error('[contact-api] Network error calling Resend:', error);
+    console.error('[contact-api] Error processing internal notification:', referenceId, error);
     return new Response(
       JSON.stringify({
         ok: false,

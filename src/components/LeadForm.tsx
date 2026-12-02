@@ -90,6 +90,7 @@ export default function LeadForm() {
   const [serverMessage, setServerMessage] = useState<string>('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [referenceId, setReferenceId] = useState<string>('');
+  const [confirmationAccepted, setConfirmationAccepted] = useState(false);
   const formElement = useRef<HTMLFormElement>(null);
   const errorSummary = useRef<HTMLDivElement>(null);
   const successHeading = useRef<HTMLHeadingElement>(null);
@@ -185,6 +186,7 @@ export default function LeadForm() {
       const payload = (await response.json()) as {
         ok?: boolean;
         referenceId?: string;
+        confirmationStatus?: 'accepted' | 'unavailable';
         message?: string;
         errors?: Record<string, string>;
       };
@@ -202,6 +204,7 @@ export default function LeadForm() {
       }
 
       setReferenceId(payload.referenceId || 'BL-RECIBIDO');
+      setConfirmationAccepted(payload.confirmationStatus === 'accepted');
       setStatus('success');
     } catch {
       setStatus('error');
@@ -216,6 +219,7 @@ export default function LeadForm() {
     setFieldErrors({});
     setServerMessage('');
     setReferenceId('');
+    setConfirmationAccepted(false);
     setStatus('idle');
   };
 
@@ -230,6 +234,9 @@ export default function LeadForm() {
         <p className="lead-panel__description">
           El equipo de BaseLogic revisará tu requerimiento y te responderá a <strong>{form.email}</strong> con los siguientes pasos.
         </p>
+        {confirmationAccepted && (
+          <p className="lead-panel__description">Enviamos un correo de confirmación con tu referencia.</p>
+        )}
         <dl className="lead-success__details">
           <div>
             <dt>Contacto</dt>

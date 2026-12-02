@@ -4,9 +4,9 @@ export const site = {
   url: 'https://baselogic.cl',
   email: 'contacto@baselogic.cl',
   whatsapp: {
-    enabled: false,
-    number: '',
-    label: '',
+    enabled: true,
+    number: '56987751255',
+    label: '+56 9 8775 1255',
   },
   location: 'Región de Coquimbo, Chile',
   serviceArea: 'Región de Coquimbo, Chile · Atención a todo Chile',
