@@ -1,6 +1,6 @@
 export const tracking = {
   enabled: true,
-  gtmContainerId: 'GTM-TWH8W4ZT',
+  gtmContainerId: 'GTM-NQQ5JCPH',
   metaPixelId: '',
   events: [
     'click_cotizar_proyecto',
