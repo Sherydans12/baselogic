@@ -16,6 +16,7 @@ interface Props {
   robots?: string;
   schema?: Record<string, unknown> | Record<string, unknown>[];
   whatsappMessage?: string;
+  whatsappQuoteTracking?: boolean;
 }
 
 const {
@@ -26,6 +27,7 @@ const {
   robots = 'index, follow, max-image-preview:large',
   schema,
   whatsappMessage,
+  whatsappQuoteTracking,
 } = Astro.props;
 
 const canonicalURL = buildCanonical(canonicalPath ?? Astro.url.pathname);
@@ -83,6 +85,6 @@ const structuredData = indexable ? pageSchema(canonicalURL, title, description, 
   </head>
   <body class="min-h-screen overflow-x-hidden bg-slate-50 text-slate-950 font-sans antialiased selection:bg-brand-cyan/30 selection:text-brand-dark">
     <slot />
-    <WhatsAppButton message={whatsappMessage} />
+    <WhatsAppButton message={whatsappMessage} trackQuote={whatsappQuoteTracking} />
   </body>
 </html>

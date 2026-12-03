@@ -1,5 +1,5 @@
 ---
-import { ArrowRight, Check, CheckCircle2, Mail, Target } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, Mail, MessageCircle, Target } from 'lucide-react';
 import Layout from '../layouts/Layout.astro';
 import SiteHeader from './SiteHeader.astro';
 import SiteFooter from './SiteFooter.astro';
@@ -10,16 +10,18 @@ import ContactBand from './ContactBand.astro';
 import { services, serviceProcess } from '../data/services';
 import { serviceVisuals } from '../data/serviceVisuals';
 import type { ServiceVisualId } from '../data/serviceVisuals';
-import { createContactMailtoHref } from '../data/contact';
+import { createContactMailtoHref, createWhatsappHref } from '../data/contact';
 import type { SeoEntry } from '../data/seo';
 import { breadcrumbSchema, serviceSchema } from '../data/schema';
+import { tracking } from '../data/tracking';
 
 interface Props {
   serviceId: string;
   seoEntry: SeoEntry;
+  whatsappQuoteMessage?: string;
 }
 
-const { serviceId, seoEntry } = Astro.props;
+const { serviceId, seoEntry, whatsappQuoteMessage } = Astro.props;
 const service = services.find((item) => item.id === serviceId);
 const visual = serviceVisuals[serviceId as ServiceVisualId];
 
@@ -29,6 +31,7 @@ if (!service?.detailTitle || !visual) {
 
 const ServiceIcon = visual.icon;
 const contactHref = `/contacto?servicio=${encodeURIComponent(service.id)}#formulario`;
+const whatsappQuoteHref = whatsappQuoteMessage && createWhatsappHref(whatsappQuoteMessage);
 const mailHref = createContactMailtoHref(service.whatsappMessage);
 const relatedItems = service.related
   .map((id) => services.find((item) => item.id === id))
@@ -51,7 +54,8 @@ const schema = [
   description={seoEntry.description}
   canonicalPath={seoEntry.path}
   schema={schema}
-  whatsappMessage={service.whatsappMessage}
+  whatsappMessage={whatsappQuoteMessage ?? service.whatsappMessage}
+  whatsappQuoteTracking={Boolean(whatsappQuoteHref)}
 >
   <SiteHeader />
   <main>
@@ -71,18 +75,34 @@ const schema = [
             {service.detailSubtitle}
           </p>
           <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <a href={contactHref} class="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#0964ef] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#064bb7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#075be8]">
-              {service.primaryCta}
-              <ArrowRight class="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-            </a>
-            <a href="#alcance" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#c9daf1] bg-white px-5 py-3 text-sm font-bold text-[#0754c9] transition-colors hover:border-[#0964ef] hover:bg-[#edf5ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#075be8]">
-              Conocer el alcance
-            </a>
+            {whatsappQuoteHref ? (
+              <>
+                <a href={whatsappQuoteHref} target="_blank" rel="noopener noreferrer" data-whatsapp-quote-position="hero" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#0964ef] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#064bb7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#075be8]">
+                  <MessageCircle class="h-4 w-4" aria-hidden="true" />
+                  Cotizar por WhatsApp
+                </a>
+                <a href={contactHref} class="inline-flex min-h-12 items-center justify-center rounded-xl border border-[#c9daf1] bg-white px-5 py-3 text-sm font-bold text-[#0754c9] transition-colors hover:border-[#0964ef] hover:bg-[#edf5ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#075be8]">
+                  Prefiero cotizar por formulario
+                </a>
+              </>
+            ) : (
+              <>
+                <a href={contactHref} class="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#0964ef] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#064bb7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#075be8]">
+                  {service.primaryCta}
+                  <ArrowRight class="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                </a>
+                <a href="#alcance" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#c9daf1] bg-white px-5 py-3 text-sm font-bold text-[#0754c9] transition-colors hover:border-[#0964ef] hover:bg-[#edf5ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#075be8]">
+                  Conocer el alcance
+                </a>
+              </>
+            )}
           </div>
-          <a href={mailHref} class="mt-4 inline-flex items-center gap-2 py-2 text-sm font-semibold text-[#315b98] underline decoration-[#9fbce5] underline-offset-4 hover:text-[#0754c9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#075be8]">
-            <Mail class="h-4 w-4" aria-hidden="true" />
-            {service.secondaryCta}
-          </a>
+          {!whatsappQuoteHref && (
+            <a href={mailHref} class="mt-4 inline-flex items-center gap-2 py-2 text-sm font-semibold text-[#315b98] underline decoration-[#9fbce5] underline-offset-4 hover:text-[#0754c9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#075be8]">
+              <Mail class="h-4 w-4" aria-hidden="true" />
+              {service.secondaryCta}
+            </a>
+          )}
         </div>
 
         <div class="overflow-hidden rounded-3xl border border-[#d9e7f8] bg-white shadow-[0_18px_45px_-32px_rgba(16,74,170,0.4)]">
@@ -210,4 +230,24 @@ const schema = [
     />
   </main>
   <SiteFooter />
+  {whatsappQuoteHref && tracking.enabled && (
+    <script define:vars={{ measurementId: tracking.gaMeasurementId }}>
+      function recordWhatsAppQuote(event) {
+        if (event.type === 'auxclick' && event.button !== 1) return;
+        const link = event.target instanceof Element
+          ? event.target.closest('a[data-whatsapp-quote-position]')
+          : null;
+        const position = link?.dataset.whatsappQuotePosition;
+        if (position !== 'hero' && position !== 'floating') return;
+
+        window.gtag?.('event', 'whatsapp_quote_click', {
+          send_to: measurementId,
+          cta_position: position,
+        });
+      }
+
+      document.addEventListener('click', recordWhatsAppQuote);
+      document.addEventListener('auxclick', recordWhatsAppQuote);
+    </script>
+  )}
 </Layout>
