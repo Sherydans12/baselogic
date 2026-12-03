@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, ChevronDown, Loader2, Mail, RotateCcw, Send } from 'lucide-react';
 import { budgetRanges, createMailtoHref, projectTypes } from '../data/contact';
 import { plans } from '../data/plans';
+import { tracking } from '../data/tracking';
 import '../styles/lead-form.css';
 
 type FormState = {
@@ -163,6 +164,7 @@ export default function LeadForm() {
     setServerMessage('');
     setFieldErrors({});
 
+    let leadAccepted = false;
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
@@ -186,6 +188,7 @@ export default function LeadForm() {
       const payload = (await response.json()) as {
         ok?: boolean;
         referenceId?: string;
+        emailId?: string;
         confirmationStatus?: 'accepted' | 'unavailable';
         message?: string;
         errors?: Record<string, string>;
@@ -206,11 +209,20 @@ export default function LeadForm() {
       setReferenceId(payload.referenceId || 'BL-RECIBIDO');
       setConfirmationAccepted(payload.confirmationStatus === 'accepted');
       setStatus('success');
+      leadAccepted = Boolean(payload.emailId);
     } catch {
       setStatus('error');
       setServerMessage(
         'Ocurrió un error de conexión al enviar tu solicitud. Puedes reintentar o abrir tu correo con la información ya preparada.',
       );
+    }
+
+    // La API devuelve emailId cuando Resend acepta la notificación interna.
+    if (leadAccepted && tracking.enabled) {
+      const analytics = window as Window & {
+        gtag?: (command: 'event', name: 'generate_lead', params: { send_to: string }) => void;
+      };
+      analytics.gtag?.('event', 'generate_lead', { send_to: tracking.gaMeasurementId });
     }
   };
 
