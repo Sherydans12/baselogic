@@ -7,10 +7,8 @@ import FinalCtaSection from '../../components/FinalCtaSection.astro';
 import { products } from '../../data/products';
 import { seo } from '../../data/seo';
 import { contact } from '../../data/contact';
-import { baseSchema } from '../../data/schema';
 
 const pageSeo = seo.products;
-const schema = baseSchema(pageSeo.description);
 const visuals = {
   booking: { icon: CalendarDays, image: '/images/productos/baselogic-booking.webp', area: 'Reservas y atención' },
   edupay: { icon: GraduationCap, image: '/images/productos/baselogic-edupay.webp', area: 'Gestión educativa' },
@@ -19,7 +17,7 @@ const visuals = {
 };
 ---
 
-<Layout title={pageSeo.title} description={pageSeo.description} canonicalPath={pageSeo.path} schema={schema} whatsappMessage={contact.whatsappMessages.products}>
+<Layout title={pageSeo.title} description={pageSeo.description} canonicalPath={pageSeo.path} whatsappMessage={contact.whatsappMessages.products}>
   <SiteHeader />
   <main>
     <section class="border-b border-[#dce8f8] bg-[#f7faff] py-12 md:py-16">

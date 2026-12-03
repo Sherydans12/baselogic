@@ -29,7 +29,7 @@ import { products } from '../../data/products';
 import { bookingFaqs } from '../../data/faqs';
 import { seo } from '../../data/seo';
 import { contact } from '../../data/contact';
-import { baseSchema, breadcrumbSchema, faqSchema, softwareApplicationSchema } from '../../data/schema';
+import { breadcrumbSchema, softwareApplicationSchema } from '../../data/schema';
 import { visualAssets } from '../../data/visualAssets';
 
 const product = products.find((item) => item.id === 'booking')!;
@@ -160,14 +160,12 @@ const comparisons = [
 ];
 
 const schema = [
-  ...baseSchema(pageSeo.description),
   breadcrumbSchema([
     { label: 'Inicio', href: '/' },
     { label: 'Productos', href: '/productos' },
     { label: 'BaseLogic Booking', href: pageSeo.path },
   ]),
   softwareApplicationSchema(product, pageSeo),
-  faqSchema(bookingFaqs),
 ];
 ---
 

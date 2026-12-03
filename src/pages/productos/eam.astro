@@ -13,7 +13,7 @@ import { products } from '../../data/products';
 import { eamFaqs } from '../../data/faqs';
 import { seo } from '../../data/seo';
 import { contact } from '../../data/contact';
-import { baseSchema, breadcrumbSchema, faqSchema, softwareApplicationSchema } from '../../data/schema';
+import { breadcrumbSchema, softwareApplicationSchema } from '../../data/schema';
 
 const product = products.find((item) => item.id === 'eam')!;
 const pageSeo = seo.eam;
@@ -106,14 +106,12 @@ const benefits = [
 ];
 
 const schema = [
-  ...baseSchema(pageSeo.description),
   breadcrumbSchema([
     { label: 'Inicio', href: '/' },
     { label: 'Productos', href: '/productos' },
     { label: 'BaseLogic EAM', href: pageSeo.path },
   ]),
   softwareApplicationSchema(product, pageSeo),
-  faqSchema(eamFaqs),
 ];
 ---
 

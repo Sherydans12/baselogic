@@ -6,7 +6,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import FaqBlock from '../components/FaqBlock.astro';
 import { caseStudyFaqs, generalFaqs, quoteFaqs } from '../data/faqs';
 import { seo } from '../data/seo';
-import { baseSchema } from '../data/schema';
+import { faqSchema } from '../data/schema';
 import '../styles/interior-pages.css';
 
 const pageSeo = seo.faq;
@@ -15,10 +15,9 @@ const topics = [
   { id: 'planes-y-cotizacion', label: 'Planes y cotización', icon: ReceiptText, faqs: quoteFaqs },
   { id: 'casos-de-uso', label: 'Casos de uso', icon: Layers3, faqs: caseStudyFaqs },
 ];
-const schema = baseSchema(pageSeo.description);
 ---
 
-<Layout title={pageSeo.title} description={pageSeo.description} canonicalPath={pageSeo.path} schema={schema}>
+<Layout title={pageSeo.title} description={pageSeo.description} canonicalPath={pageSeo.path} schema={faqSchema(topics.flatMap(({ faqs }) => faqs))}>
   <SiteHeader />
   <main class="interior-page">
     <header class="faq-intro">

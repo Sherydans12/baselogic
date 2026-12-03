@@ -4,10 +4,12 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import { handleContactRequest } from './src/lib/contactHandler.ts';
+import { redirects } from './src/data/redirects.ts';
 
 /**
  * Integración local de desarrollo para montar el Worker desacoplado en POST /api/contact
  * durante `astro dev` / `astro preview`, manteniendo la compilación (`astro build`) 100 % estática.
+ * @returns {import('astro').AstroIntegration}
  */
 function localContactWorkerDevIntegration() {
   return {
@@ -80,20 +82,9 @@ export default defineConfig({
   site: 'https://baselogic.cl',
   integrations: [react(), localContactWorkerDevIntegration()],
 
-  redirects: {
-    '/en': '/',
-    '/en/contact': '/contacto',
-    '/en/services/saas': '/servicios',
-    '/en/services/api': '/servicios',
-    '/en/services/audit': '/servicios',
-    '/en/services/eam': '/productos/eam',
-    '/en/legal/privacy': '/legal/privacidad',
-    '/en/legal/terms': '/legal/terminos',
-    '/servicios/saas': '/servicios',
-    '/servicios/api': '/servicios',
-    '/servicios/auditoria': '/servicios',
-    '/servicios/eam': '/productos/eam'
-  },
+  redirects: Object.fromEntries(
+    Object.entries(redirects).map(([path, destination]) => [path, { destination, status: 301 }]),
+  ),
 
   vite: {
     plugins: [tailwindcss()]

@@ -1,4 +1,4 @@
-import { site } from '../data/site';
+import { buildCanonical } from '../data/seo';
 import { publicRoutes } from '../data/sitemap';
 
 export const GET = () => {
@@ -6,7 +6,7 @@ export const GET = () => {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${publicRoutes
   .map((route) => {
-    const loc = new URL(route, site.url).toString();
+    const loc = buildCanonical(route);
     return `  <url>
     <loc>${loc}</loc>
   </url>`;

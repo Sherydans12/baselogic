@@ -5,14 +5,12 @@ import SiteFooter from '../components/SiteFooter.astro';
 import ContactOptions from '../components/ContactOptions.astro';
 import LeadForm from '../components/LeadForm';
 import { seo } from '../data/seo';
-import { baseSchema } from '../data/schema';
 import '../styles/interior-pages.css';
 
 const pageSeo = seo.contact;
-const schema = baseSchema(pageSeo.description);
 ---
 
-<Layout title={pageSeo.title} description={pageSeo.description} canonicalPath={pageSeo.path} schema={schema}>
+<Layout title={pageSeo.title} description={pageSeo.description} canonicalPath={pageSeo.path}>
   <SiteHeader />
   <main class="interior-page contact-page">
     <div class="interior-shell contact-layout">

@@ -13,7 +13,7 @@ import ContactBand from '../../components/ContactBand.astro';
 import { products } from '../../data/products';
 import { seo } from '../../data/seo';
 import { contact } from '../../data/contact';
-import { baseSchema, breadcrumbSchema, faqSchema, softwareApplicationSchema } from '../../data/schema';
+import { breadcrumbSchema, softwareApplicationSchema } from '../../data/schema';
 
 const product = products.find((item) => item.id === 'pos')!;
 const pageSeo = seo.pos;
@@ -42,10 +42,8 @@ const faqs = [
   { question: '¿Cómo se define el valor para mi comercio?', answer: 'Conversamos sobre tus cajas, catálogo, usuarios, dispositivos e inventario para preparar una propuesta acorde al alcance.' },
 ];
 const schema = [
-  ...baseSchema(pageSeo.description),
   breadcrumbSchema([{ label: 'Inicio', href: '/' }, { label: 'Productos', href: '/productos' }, { label: 'BaseLogic POS', href: pageSeo.path }]),
   softwareApplicationSchema(product, pageSeo),
-  faqSchema(faqs),
 ];
 ---
 <Layout title={pageSeo.title} description={pageSeo.description} canonicalPath={pageSeo.path} schema={schema} whatsappMessage={contact.whatsappMessages.pos}>

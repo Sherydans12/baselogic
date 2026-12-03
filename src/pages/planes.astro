@@ -6,15 +6,13 @@ import SiteFooter from '../components/SiteFooter.astro';
 import { plans, plansNotes } from '../data/plans';
 import { seo } from '../data/seo';
 import { contact, createContactMailtoHref } from '../data/contact';
-import { baseSchema } from '../data/schema';
 import '../styles/interior-pages.css';
 
 const pageSeo = seo.plans;
-const schema = baseSchema(pageSeo.description);
 const planIcons = { 'presencia-digital': Monitor, 'pyme-activa': Layers3, 'operacion-digital': Settings2 };
 ---
 
-<Layout title={pageSeo.title} description={pageSeo.description} canonicalPath={pageSeo.path} schema={schema} whatsappMessage={contact.whatsappMessages.plans}>
+<Layout title={pageSeo.title} description={pageSeo.description} canonicalPath={pageSeo.path} whatsappMessage={contact.whatsappMessages.plans}>
   <SiteHeader />
   <main class="interior-page">
     <section class="plans-overview" aria-labelledby="plans-title">

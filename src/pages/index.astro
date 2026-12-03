@@ -13,13 +13,11 @@ import HomeFaqSection from '../components/HomeFaqSection.astro';
 import { seo } from '../data/seo';
 import { homeFaqs } from '../data/faqs';
 import { contact } from '../data/contact';
-import { baseSchema, faqSchema } from '../data/schema';
 
 const pageSeo = seo.home;
-const schema = [...baseSchema(pageSeo.description), faqSchema(homeFaqs)];
 ---
 
-<Layout title={pageSeo.title} description={pageSeo.description} canonicalPath={pageSeo.path} schema={schema} whatsappMessage={contact.whatsappMessages.general}>
+<Layout title={pageSeo.title} description={pageSeo.description} canonicalPath={pageSeo.path} whatsappMessage={contact.whatsappMessages.general}>
   <SiteHeader />
   <main>
     <HomeHero />

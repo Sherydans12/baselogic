@@ -1,16 +1,16 @@
 ---
 import '../styles/global.css';
-import '@fontsource/inter';
-import '@fontsource/fira-code';
+import '@fontsource/inter/latin-400.css';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import JsonLd from '../components/JsonLd.astro';
+import { buildCanonical, getSocialImage } from '../data/seo';
+import { pageSchema } from '../data/schema';
 import { site } from '../data/site';
 import { tracking } from '../data/tracking';
 
 interface Props {
   title?: string;
   description?: string;
-  image?: string;
   lang?: 'es' | 'en';
   canonicalPath?: string;
   robots?: string;
@@ -21,25 +21,28 @@ interface Props {
 const {
   title = 'BaseLogic | Sitios web, automatización y software empresarial en Chile',
   description = site.description,
-  image = '/og-baselogic.svg',
   lang = 'es',
   canonicalPath,
-  robots = 'index, follow',
+  robots = 'index, follow, max-image-preview:large',
   schema,
   whatsappMessage,
 } = Astro.props;
 
-const canonicalURL = new URL(canonicalPath ?? Astro.url.pathname, Astro.site ?? site.url);
-const imageURL = new URL(image, canonicalURL);
+const canonicalURL = buildCanonical(canonicalPath ?? Astro.url.pathname);
+const socialImage = getSocialImage(canonicalURL);
+const imageURL = new URL(socialImage.src, site.url);
+const indexable = !robots.includes('noindex');
+const structuredData = indexable ? pageSchema(canonicalURL, title, description, socialImage, schema) : [];
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang === 'es' ? 'es-CL' : lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={canonicalURL} />
+    <link rel="icon" type="image/x-icon" sizes="48x48" href="/favicon.ico" />
+    {indexable && <link rel="canonical" href={canonicalURL} />}
     <meta name="generator" content={Astro.generator} />
 
     <title>{title}</title>
@@ -51,8 +54,10 @@ const imageURL = new URL(image, canonicalURL);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={imageURL} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(socialImage.width)} />
+    <meta property="og:image:height" content={String(socialImage.height)} />
+    <meta property="og:image:alt" content={socialImage.alt} />
     <meta property="og:locale" content="es_CL" />
     <meta property="og:site_name" content={site.name} />
 
@@ -60,8 +65,9 @@ const imageURL = new URL(image, canonicalURL);
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageURL} />
+    <meta name="twitter:image:alt" content={socialImage.alt} />
 
-    <JsonLd schema={schema} />
+    <JsonLd schema={structuredData} />
     {tracking.enabled && tracking.gaMeasurementId && (
       <script async src={`https://www.googletagmanager.com/gtag/js?id=${tracking.gaMeasurementId}`}></script>
     )}

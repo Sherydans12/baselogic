@@ -1,6 +1,6 @@
 import { contact } from './contact';
 import { site } from './site';
-import type { SeoEntry } from './seo';
+import { buildCanonical, type SeoEntry, type SocialImage } from './seo';
 
 type Faq = {
   question: string;
@@ -14,39 +14,32 @@ type Breadcrumb = {
 
 type Schema = Record<string, unknown>;
 
-const absoluteUrl = (path = '/') => new URL(path, site.url).toString();
+const canonicalHome = buildCanonical('/');
+const organizationId = `${canonicalHome}#organization`;
+const websiteId = `${canonicalHome}#website`;
+const areaServed = { '@type': 'Country', name: 'Chile' };
 
 export const organizationSchema = (): Schema => ({
   '@context': 'https://schema.org',
   '@type': 'Organization',
-  '@id': `${site.url}/#organization`,
+  '@id': organizationId,
   name: site.name,
-  url: site.url,
+  legalName: site.legalEntity,
+  url: canonicalHome,
   email: contact.email,
-  logo: absoluteUrl('/images/brand/baselogic-logo.png'),
-  areaServed: site.serviceArea,
+  logo: new URL('/images/brand/baselogic-organization.png', site.url).href,
+  areaServed,
   description: site.description,
 });
 
 export const websiteSchema = (): Schema => ({
   '@context': 'https://schema.org',
   '@type': 'WebSite',
-  '@id': `${site.url}/#website`,
+  '@id': websiteId,
   name: site.name,
-  url: site.url,
+  url: canonicalHome,
   inLanguage: 'es-CL',
-  publisher: { '@id': `${site.url}/#organization` },
-});
-
-export const professionalServiceSchema = (description = site.description): Schema => ({
-  '@context': 'https://schema.org',
-  '@type': 'ProfessionalService',
-  '@id': `${site.url}/#professional-service`,
-  name: site.name,
-  url: site.url,
-  email: contact.email,
-  areaServed: site.serviceArea,
-  description,
+  publisher: { '@id': organizationId },
 });
 
 export const breadcrumbSchema = (items: Breadcrumb[]): Schema => ({
@@ -56,7 +49,7 @@ export const breadcrumbSchema = (items: Breadcrumb[]): Schema => ({
     '@type': 'ListItem',
     position: index + 1,
     name: item.label,
-    item: item.href ? absoluteUrl(item.href) : undefined,
+    item: item.href ? buildCanonical(item.href) : undefined,
   })),
 });
 
@@ -77,9 +70,11 @@ export const serviceSchema = (service: { detailTitle?: string; title: string; su
   '@context': 'https://schema.org',
   '@type': 'Service',
   name: service.detailTitle ?? service.title,
-  areaServed: site.serviceArea,
+  '@id': `${buildCanonical(seoEntry.path)}#service`,
+  url: buildCanonical(seoEntry.path),
+  areaServed,
   description: seoEntry.description,
-  provider: { '@id': `${site.url}/#organization` },
+  provider: { '@id': organizationId },
 });
 
 export const softwareApplicationSchema = (
@@ -88,12 +83,13 @@ export const softwareApplicationSchema = (
 ): Schema => ({
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
+  '@id': `${buildCanonical(seoEntry.path)}#software`,
   name: product.name,
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Web',
-  url: absoluteUrl(seoEntry.path),
+  url: buildCanonical(seoEntry.path),
   description: seoEntry.description || product.summary,
-  provider: { '@id': `${site.url}/#organization` },
+  publisher: { '@id': organizationId },
   audience: product.audience
     ? {
         '@type': 'Audience',
@@ -102,8 +98,40 @@ export const softwareApplicationSchema = (
     : undefined,
 });
 
-export const baseSchema = (description?: string): Schema[] => [
-  organizationSchema(),
-  websiteSchema(),
-  professionalServiceSchema(description),
-];
+export function pageSchema(
+  canonical: string,
+  title: string,
+  description: string,
+  image: SocialImage,
+  schema?: Schema | Schema[],
+): Schema[] {
+  const entities = Array.isArray(schema) ? schema : schema ? [schema] : [];
+  const breadcrumbs = entities.find((entity) => entity['@type'] === 'BreadcrumbList');
+  const faq = entities.find((entity) => entity['@type'] === 'FAQPage');
+  const mainEntity = entities.find((entity) => entity['@id']);
+  const pageType = faq?.['@type'] ?? (canonical.endsWith('/contacto') ? 'ContactPage' : 'WebPage');
+  const page: Schema = {
+    '@context': 'https://schema.org',
+    '@type': pageType,
+    '@id': `${canonical}#webpage`,
+    url: canonical,
+    name: title,
+    description,
+    inLanguage: 'es-CL',
+    isPartOf: { '@id': websiteId },
+    about: { '@id': organizationId },
+    primaryImageOfPage: {
+      '@type': 'ImageObject',
+      url: new URL(image.src, site.url).href,
+      width: image.width,
+      height: image.height,
+      caption: image.alt,
+    },
+    breadcrumb: breadcrumbs ? { '@id': `${canonical}#breadcrumb` } : undefined,
+    mainEntity: faq?.mainEntity ?? (mainEntity ? { '@id': mainEntity['@id'] } : undefined),
+  };
+  const contextualEntities = entities
+    .filter((entity) => entity !== faq)
+    .map((entity) => entity === breadcrumbs ? { ...entity, '@id': `${canonical}#breadcrumb` } : entity);
+  return [organizationSchema(), websiteSchema(), page, ...contextualEntities];
+}

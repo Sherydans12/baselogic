@@ -1,10 +1,21 @@
 import { site } from './site';
 
+export type SocialImage = { src: string; alt: string; width: number; height: number };
+
+const social = (name: string, alt: string): SocialImage => ({
+  src: `/images/social/${name}.jpg`,
+  alt,
+  width: 1200,
+  height: 630,
+});
+
+const defaultSocialImage = social('baselogic', 'BaseLogic, desarrollo web, software a medida y automatización para empresas en Chile');
+
 export const seo = {
   home: {
-    title: 'BaseLogic | Sitios web, automatización y software empresarial en Chile',
+    title: 'Desarrollo web y software a medida en Chile | BaseLogic',
     description:
-      'Desarrollamos sitios web profesionales, automatizaciones y software empresarial para organizar procesos, controlar operaciones y acompañar el crecimiento de negocios en Chile.',
+      'Desarrollo web, automatización de procesos y software a medida para empresas en Chile. Cuéntanos qué necesita tu negocio y evaluemos tu proyecto.',
     path: '/',
   },
   services: {
@@ -14,46 +25,53 @@ export const seo = {
     path: '/servicios',
   },
   webPages: {
-    title: 'Páginas web profesionales para pymes y empresas en Chile | BaseLogic',
+    title: 'Diseño de páginas web para pymes en Chile | BaseLogic',
     description:
-      'Creamos páginas web profesionales, claras, rápidas y adaptadas a celular para pymes y empresas en Chile.',
+      'Creamos páginas web profesionales para pymes en Chile, adaptadas a celulares y orientadas a presentar tus servicios y recibir consultas.',
     path: '/servicios/paginas-web',
+    social: social('paginas-web', 'Sitio web profesional de BaseLogic en pantalla y teléfono'),
   },
   landingPages: {
     title: 'Landing pages para captar clientes | BaseLogic',
     description:
-      'Diseñamos landing pages para campañas, promociones, servicios específicos, captación de leads y formularios de conversión.',
+      'Diseñamos landing pages para campañas, lanzamientos y servicios, con contenido enfocado en una oferta y formularios para captar consultas.',
     path: '/servicios/landing-pages',
+    social: social('landing-pages', 'Diseño de una página de aterrizaje orientada a captar consultas'),
   },
   wordpress: {
     title: 'Sitios WordPress autogestionables para empresas | BaseLogic',
     description:
       'Sitios WordPress profesionales para empresas que necesitan editar textos, imágenes y contenidos desde un panel simple.',
     path: '/servicios/wordpress',
+    social: social('wordpress', 'Diseño de un sitio WordPress con bloques de contenido'),
   },
   fastWebsites: {
     title: 'Webs rápidas y livianas para empresas | BaseLogic',
     description:
       'Sitios web estáticos, rápidos y adaptables para empresas que necesitan una presencia clara y de bajo mantenimiento.',
     path: '/servicios/webs-rapidas',
+    social: social('webs-rapidas', 'Ilustración de un sitio web estático adaptable'),
   },
   pymeSystems: {
-    title: 'Sistemas a medida para pymes y empresas | BaseLogic',
+    title: 'Desarrollo de software a medida para pymes | BaseLogic',
     description:
-      'Desarrollamos sistemas claros para pymes y empresas que necesitan ordenar clientes, reservas, pagos, inventario, solicitudes y reportes.',
+      'Desarrollamos software a medida en Chile para ordenar clientes, inventario, reservas, pagos y reportes según los procesos de tu empresa.',
     path: '/servicios/sistemas-para-pymes',
+    social: social('sistemas-para-pymes', 'Ilustración de software a medida que conecta herramientas y datos'),
   },
   automation: {
-    title: 'Automatización de procesos para pymes y empresas | BaseLogic',
+    title: 'Automatización de procesos para empresas en Chile | BaseLogic',
     description:
-      'Automatizamos tareas repetitivas para pymes y empresas: formularios, notificaciones, recordatorios, seguimiento y reportes.',
+      'Automatiza tareas repetitivas de tu empresa, desde formularios y recordatorios hasta notificaciones, seguimiento y reportes entre tus herramientas.',
     path: '/servicios/automatizacion',
+    social: social('automatizacion', 'Ilustración de un flujo de trabajo con tareas automatizadas'),
   },
   digitalSupport: {
     title: 'Soporte y continuidad digital para empresas | BaseLogic',
     description:
       'Mantención, respaldos, cambios menores y evolución para sitios y plataformas, con un alcance definido según cada proyecto.',
     path: '/servicios/soporte-digital',
+    social: social('soporte-digital', 'Ilustración de herramientas para la mantención de sistemas digitales'),
   },
   products: {
     title: 'Productos y plataformas BaseLogic | Booking, EduPay, EAM y POS',
@@ -66,24 +84,28 @@ export const seo = {
     description:
       'Organiza catálogo, presentaciones, caja, ventas en efectivo e inventario de tu comercio con BaseLogic POS.',
     path: '/productos/pos',
+    social: social('pos', 'BaseLogic POS para ventas e inventario de comercios'),
   },
   booking: {
     title: 'Sistema de reservas online para pymes | BaseLogic Booking',
     description:
       'Organiza servicios, profesionales, horarios y reservas en línea con BaseLogic Booking, una plataforma de agenda para pymes y profesionales en Chile.',
     path: '/productos/booking',
+    social: social('booking', 'BaseLogic Booking para organizar agendas y reservas en línea'),
   },
   edupay: {
-    title: 'Gestión escolar, familias y finanzas | BaseLogic EduPay',
+    title: 'Software de gestión escolar y finanzas | BaseLogic EduPay',
     description:
       'Conoce EduPay, un ecosistema escolar para gestión académica, finanzas, comunidad educativa y portal de familias.',
     path: '/productos/edupay',
+    social: social('edupay', 'BaseLogic EduPay para la gestión escolar y financiera'),
   },
   eam: {
-    title: 'Software de activos, abastecimiento y mantenimiento | BaseLogic EAM',
+    title: 'Software de gestión de activos y mantenimiento | BaseLogic EAM',
     description:
       'Gestiona activos, órdenes de trabajo, mantenimiento preventivo, abastecimiento, bodegas y trazabilidad operacional con BaseLogic EAM.',
     path: '/productos/eam',
+    social: social('eam', 'BaseLogic EAM para gestión de activos y mantenimiento'),
   },
   caseStudies: {
     title: 'Soluciones y escenarios de aplicación por rubro | BaseLogic',
@@ -125,7 +147,20 @@ export type SeoEntry = {
   title: string;
   description: string;
   path?: string;
-  image?: string;
+  social?: SocialImage;
 };
 
-export const buildCanonical = (path = '/') => new URL(path, site.url).toString();
+export function buildCanonical(path = '/') {
+  const canonical = new URL(site.url);
+  const { pathname } = new URL(path, canonical);
+  canonical.pathname = pathname.replace(/\/index\.html$/, '/').replace(/\/+$/, '') || '/';
+  return canonical.href;
+}
+
+const socialByUrl = new Map(
+  Object.values(seo)
+    .filter((entry): entry is Extract<typeof entry, { social: SocialImage }> => 'social' in entry)
+    .map((entry) => [buildCanonical(entry.path), entry.social]),
+);
+
+export const getSocialImage = (canonical: string) => socialByUrl.get(canonical) ?? defaultSocialImage;

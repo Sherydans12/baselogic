@@ -1,22 +1,3 @@
-export const publicRoutes = [
-  '/',
-  '/servicios',
-  '/servicios/paginas-web',
-  '/servicios/landing-pages',
-  '/servicios/wordpress',
-  '/servicios/webs-rapidas',
-  '/servicios/sistemas-para-pymes',
-  '/servicios/automatizacion',
-  '/servicios/soporte-digital',
-  '/productos',
-  '/productos/booking',
-  '/productos/edupay',
-  '/productos/eam',
-  '/productos/pos',
-  '/planes',
-  '/casos-de-exito',
-  '/preguntas-frecuentes',
-  '/contacto',
-  '/legal/privacidad',
-  '/legal/terminos',
-];
+import { seo } from './seo';
+
+export const publicRoutes = Object.values(seo).map(({ path }) => path);

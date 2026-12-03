@@ -2,7 +2,7 @@ export const home = {
   hero: {
     title: 'Tecnología que conecta y simplifica tu operación',
     subtitle:
-      'Desarrollamos sitios web profesionales, automatizaciones y software empresarial para organizar procesos, mejorar el control operativo y acompañar el crecimiento de tu negocio en Chile.',
+      'Desarrollamos sitios web y software a medida para empresas en Chile. Automatizamos procesos para que tu equipo tenga menos tareas manuales y más control sobre su operación.',
     primaryCta: { label: 'Cotizar proyecto', href: '/contacto' },
     secondaryCta: { label: 'Ver servicios', href: '/servicios' },
   },

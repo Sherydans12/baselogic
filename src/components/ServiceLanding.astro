@@ -12,7 +12,7 @@ import { serviceVisuals } from '../data/serviceVisuals';
 import type { ServiceVisualId } from '../data/serviceVisuals';
 import { createContactMailtoHref } from '../data/contact';
 import type { SeoEntry } from '../data/seo';
-import { baseSchema, breadcrumbSchema, faqSchema, serviceSchema } from '../data/schema';
+import { breadcrumbSchema, serviceSchema } from '../data/schema';
 
 interface Props {
   serviceId: string;
@@ -41,9 +41,7 @@ const breadcrumbItems = [
   { label: service.shortTitle },
 ];
 const schema = [
-  ...baseSchema(seoEntry.description),
   serviceSchema(service, seoEntry),
-  faqSchema(service.faqs),
   breadcrumbSchema(breadcrumbItems),
 ];
 ---

@@ -11,10 +11,8 @@ import type { ServiceVisualId } from '../../data/serviceVisuals';
 import { seo } from '../../data/seo';
 import { generalFaqs } from '../../data/faqs';
 import { contact } from '../../data/contact';
-import { baseSchema, faqSchema } from '../../data/schema';
 
 const pageSeo = seo.services;
-const schema = [...baseSchema(pageSeo.description), faqSchema(generalFaqs)];
 const groups = [
   {
     title: 'Presencia digital y captación',
@@ -29,7 +27,7 @@ const groups = [
 ];
 ---
 
-<Layout title={pageSeo.title} description={pageSeo.description} canonicalPath={pageSeo.path} schema={schema} whatsappMessage={contact.whatsappMessages.services}>
+<Layout title={pageSeo.title} description={pageSeo.description} canonicalPath={pageSeo.path} whatsappMessage={contact.whatsappMessages.services}>
   <SiteHeader />
   <main>
     <section class="border-b border-[#dce8f8] bg-[#f7faff] py-12 md:py-16">

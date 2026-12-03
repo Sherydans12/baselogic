@@ -38,6 +38,12 @@ All commands are run from the root of the project, from a terminal:
 | `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `npm run astro -- --help` | Get help using the Astro CLI                     |
 
+## SEO y redirecciones
+
+Los metadatos y las URL del sitemap provienen de `src/data/seo.ts`. Los alias históricos se mantienen en `src/data/redirects.ts`.
+
+En Coolify, BaseLogic Web usa `deploy/nginx.conf` como configuración personalizada de Nginx. El build de Astro genera `dist/seo-redirects.conf` con las reglas HTTP 301 que Nginx incluye al iniciar.
+
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).

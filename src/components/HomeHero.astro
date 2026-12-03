@@ -82,11 +82,16 @@ import { home } from '../data/home';
         <picture class="absolute inset-0 block">
           <source
             media="(min-width: 1152px)"
-            srcset="/images/generated/home/baselogic-operational-dashboard-desktop.png"
-            type="image/png"
+            srcset="/images/generated/home/baselogic-operational-dashboard-desktop-960.webp 960w, /images/generated/home/baselogic-operational-dashboard-desktop-1374.webp 1374w"
+            sizes="53vw"
+            width="1374"
+            height="1145"
+            type="image/webp"
           />
           <img
-            src="/images/generated/home/baselogic-operational-dashboard.png"
+            src="/images/generated/home/baselogic-operational-dashboard-960.webp"
+            srcset="/images/generated/home/baselogic-operational-dashboard-640.webp 640w, /images/generated/home/baselogic-operational-dashboard-960.webp 960w, /images/generated/home/baselogic-operational-dashboard-1536.webp 1536w"
+            sizes="(min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
             alt="Panel de operación BaseLogic con indicadores y gráficos en laptop y aplicación móvil."
             width="1536"
             height="1024"

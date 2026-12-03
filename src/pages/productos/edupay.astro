@@ -13,7 +13,7 @@ import ContactBand from '../../components/ContactBand.astro';
 import { products } from '../../data/products';
 import { seo } from '../../data/seo';
 import { contact } from '../../data/contact';
-import { baseSchema, breadcrumbSchema, faqSchema, softwareApplicationSchema } from '../../data/schema';
+import { breadcrumbSchema, softwareApplicationSchema } from '../../data/schema';
 
 const product = products.find((item) => item.id === 'edupay');
 if (!product || !('faqs' in product)) throw new Error('Missing EduPay content');
@@ -33,9 +33,7 @@ const steps = [
   { title: 'Administración da seguimiento', text: 'El equipo financiero revisa el movimiento junto con los demás compromisos.' },
 ];
 const schema = [
-  ...baseSchema(pageSeo.description),
   softwareApplicationSchema(product, pageSeo),
-  faqSchema(product.faqs),
   breadcrumbSchema([{ label: 'Inicio', href: '/' }, { label: 'Productos', href: '/productos' }, { label: 'BaseLogic EduPay', href: pageSeo.path }]),
 ];
 ---
