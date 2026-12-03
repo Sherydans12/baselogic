@@ -39,6 +39,18 @@ const structuredData = indexable ? pageSchema(canonicalURL, title, description, 
 <html lang={lang === 'es' ? 'es-CL' : lang}>
   <head>
     <meta charset="UTF-8" />
+    {tracking.enabled && tracking.gtmContainerId && (
+      <>
+        <script is:inline>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            window.dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+        </script>
+        <script is:inline async src={`https://www.googletagmanager.com/gtm.js?id=${tracking.gtmContainerId}`}></script>
+      </>
+    )}
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-baselogic.png" />
@@ -68,9 +80,6 @@ const structuredData = indexable ? pageSchema(canonicalURL, title, description, 
     <meta name="twitter:image:alt" content={socialImage.alt} />
 
     <JsonLd schema={structuredData} />
-    {tracking.enabled && tracking.gaMeasurementId && (
-      <script async src={`https://www.googletagmanager.com/gtag/js?id=${tracking.gaMeasurementId}`}></script>
-    )}
   </head>
   <body class="min-h-screen overflow-x-hidden bg-slate-50 text-slate-950 font-sans antialiased selection:bg-brand-cyan/30 selection:text-brand-dark">
     <slot />

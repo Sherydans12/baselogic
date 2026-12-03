@@ -1,6 +1,6 @@
 export const tracking = {
-  enabled: false,
-  gaMeasurementId: '',
+  enabled: true,
+  gtmContainerId: 'GTM-TWH8W4ZT',
   metaPixelId: '',
   events: [
     'click_cotizar_proyecto',
