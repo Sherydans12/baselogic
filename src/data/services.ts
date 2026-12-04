@@ -17,6 +17,70 @@ export const serviceProcess = [
   },
 ];
 
+export const webDesignScope = [
+  { id: 'responsive', text: 'Diseño responsive para celular, tablet y computador' },
+  { id: 'structure', text: 'Estructura comercial con secciones claras' },
+  { id: 'contact', text: 'Formulario de contacto y correo comercial' },
+  { id: 'seo', text: 'SEO básico y metadata preparada' },
+  { id: 'businessProfile', text: 'Orientación para Google Business Profile cuando aplique' },
+  { id: 'support', text: 'Soporte posterior y posibilidad de crecer por etapas' },
+] as const;
+
+export const webDesignFaqGroups = [
+  {
+    id: 'cotizacion',
+    title: 'Cotización y preparación',
+    questions: [
+      {
+        question: '¿Qué incluye la oferta desde $75.000 CLP?',
+        answer:
+          'La oferta de Navidad incluye un dominio .cl personalizado por un año. En la cotización detallamos las secciones y funciones incluidas, el precio final y el valor de cualquier adicional que quieras incorporar.',
+      },
+      {
+        question: '¿Cuánto demora en estar lista mi página?',
+        answer:
+          'Te damos un plazo estimado con la cotización. Depende del número de secciones, las funciones y de si ya tienes listos los textos e imágenes. Antes de publicar puedes revisar y aprobar una vista previa.',
+      },
+      {
+        question: '¿Qué necesito enviar para cotizar?',
+        answer:
+          'Cuéntanos qué hace tu negocio, a quién quieres llegar y qué debería poder hacer una persona al entrar al sitio, por ejemplo cotizar, reservar o ver tus servicios. Si ya tienes logo, fotos o una web de referencia, puedes mencionarlo desde el inicio.',
+      },
+      {
+        question: '¿Qué costos pueden venir después del primer año?',
+        answer:
+          'El dominio se renueva para conservarlo. Antes de contratar te indicamos quién se encarga de la renovación y su costo. Si tu propuesta incluye alojamiento web, correo o mantención, también te indicamos sus condiciones y frecuencia de cobro.',
+      },
+    ],
+  },
+  {
+    id: 'publicacion',
+    title: 'Dominio, SEO y soporte',
+    questions: [
+      {
+        question: '¿Puedo usar el dominio y el correo que ya tengo?',
+        answer:
+          'Sí. Si ya tienes un dominio, revisamos dónde lo administras y coordinamos cómo conectar el nuevo sitio. Si tienes correo activo, lo consideramos antes de cambiar la configuración del dominio.',
+      },
+      {
+        question: '¿Voy a poder editar la página por mi cuenta?',
+        answer:
+          'Si quieres actualizar textos, fotos o servicios por tu cuenta, indícalo al cotizar. Podemos considerar una opción administrable, como WordPress, y definir qué secciones podrás editar.',
+      },
+      {
+        question: '¿Cómo preparan mi sitio para que aparezca en Google?',
+        answer:
+          'Trabajamos una base SEO con títulos, descripciones, contenido bien estructurado y un sitio adaptable a celular. La aparición y posición en Google también dependen de la indexación, el contenido y la competencia.',
+      },
+      {
+        question: '¿Qué pasa si necesito soporte o nuevas funciones después de publicar?',
+        answer:
+          'La cotización indica si contempla soporte o mantención después de publicar. Si más adelante quieres agregar un catálogo, reservas o una tienda, podemos revisar tu sitio y cotizar esa ampliación como una nueva etapa.',
+      },
+    ],
+  },
+];
+
 export const services = [
   {
     id: 'paginas-web',
@@ -30,14 +94,7 @@ export const services = [
     detailSubtitle:
       'Creamos sitios web claros, modernos, rápidos y adaptados a celular para que tu empresa genere confianza y reciba más consultas.',
     benefits: ['Presencia profesional', 'Contenido claro', 'Contacto fácil', 'SEO base'],
-    includes: [
-      'Diseño responsive para celular, tablet y computador',
-      'Estructura comercial con secciones claras',
-      'Formulario de contacto y correo comercial',
-      'SEO básico y metadata preparada',
-      'Orientación para Google Business Profile cuando aplique',
-      'Soporte posterior y posibilidad de crecer por etapas',
-    ],
+    includes: webDesignScope.map(({ text }) => text),
     idealFor: [
       'Pymes y negocios locales',
       'Profesionales independientes',
@@ -50,23 +107,7 @@ export const services = [
       'Construir una presencia confiable fuera de redes sociales',
       'Partir con una web clara y sumar nuevas secciones después',
     ],
-    faqs: [
-      {
-        question: '¿Puedo partir con una página simple?',
-        answer:
-          'Sí. Podemos partir con una estructura clara y crecer después con nuevas secciones, formularios, catálogos, reservas o soporte mensual.',
-      },
-      {
-        question: '¿La página queda adaptada a celular?',
-        answer:
-          'Sí. El sitio se construye pensando en usuarios que llegan desde celular, redes sociales, búsqueda en Google o enlaces compartidos.',
-      },
-      {
-        question: '¿Incluye SEO?',
-        answer:
-          'Incluye una base SEO: títulos, descripciones, estructura clara, velocidad y contenido ordenado. Una estrategia SEO continua puede trabajarse por etapas.',
-      },
-    ],
+    faqs: webDesignFaqGroups.flatMap(({ questions }) => questions),
     related: ['landing-pages', 'wordpress', 'soporte-digital'],
     primaryCta: 'Cotizar página web',
     secondaryCta: 'Enviar correo',

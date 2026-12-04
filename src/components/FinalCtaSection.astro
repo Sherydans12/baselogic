@@ -6,14 +6,22 @@
 import { ArrowRight, BarChart3 } from 'lucide-react';
 import { contact, createContactMailtoHref } from '../data/contact';
 
+interface Props {
+  blendWithPage?: boolean;
+}
+
+const { blendWithPage = false } = Astro.props;
 const directMailHref = createContactMailtoHref(contact.whatsappMessages.general);
 ---
 
-<section class="home-final-cta relative overflow-hidden bg-gradient-to-r from-[#eef6fc] via-[#f5faff] to-[#e4f0fb] py-16 md:py-22 border-t border-slate-200/80">
-  <div class="pointer-events-none absolute -right-24 -bottom-24 h-[420px] w-[420px] rounded-full bg-brand-blue/12 blur-[120px]"></div>
+<section class:list={[
+  'home-final-cta relative overflow-hidden py-16 md:py-22',
+  !blendWithPage && 'border-t border-slate-200/80 bg-gradient-to-r from-[#eef6fc] via-[#f5faff] to-[#e4f0fb]',
+]}>
+  {!blendWithPage && <div class="pointer-events-none absolute -right-24 -bottom-24 h-[420px] w-[420px] rounded-full bg-brand-blue/12 blur-[120px]" aria-hidden="true"></div>}
 
-  <div class="relative z-10 mx-auto max-w-7xl px-5 md:px-8">
-    <div class="grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
+  <div class:list={['relative z-10 mx-auto', blendWithPage ? 'home-final-cta__wrap' : 'max-w-7xl px-5 md:px-8']}>
+    <div class:list={['grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]', blendWithPage && 'home-final-cta__panel']}>
       <div>
         <p class="text-[11px] font-extrabold uppercase tracking-[0.22em] text-slate-500">
           Claridad operacional para un mayor crecimiento
@@ -64,3 +72,20 @@ const directMailHref = createContactMailtoHref(contact.whatsappMessages.general)
     </div>
   </div>
 </section>
+
+<style>
+  .home-final-cta__wrap {
+    max-width: var(--bl-home-content-width);
+    padding-inline: var(--bl-home-gutter);
+  }
+
+  .home-final-cta__panel {
+    padding: clamp(1.375rem, 3.75vw, 3.125rem);
+    border: 1px solid #cde1fb;
+    border-radius: var(--bl-home-card-radius);
+    background:
+      radial-gradient(ellipse at 98% 6%, rgb(0 102 255 / 14%), transparent 77%),
+      linear-gradient(135deg, #fcfdff, #eaf4ff);
+    box-shadow: 0 20px 37px -29px rgb(20 78 158 / 42%);
+  }
+</style>

@@ -28,13 +28,28 @@ const pageSeo = seo.home;
       <MethodologySection />
       <PlansPreviewSection />
       <HomeFaqSection faqs={homeFaqs} showContactCard={false} allFaqsHref={seo.faq.path} />
-      <FinalCtaSection />
+      <FinalCtaSection blendWithPage />
     </div>
   </main>
   <SiteFooter />
 </Layout>
 
 <style>
+  .home-content {
+    background:
+      radial-gradient(ellipse clamp(23rem, 66vw, 65rem) 21rem at 100% 0, rgb(0 102 255 / 20%), transparent 92%),
+      radial-gradient(ellipse clamp(21rem, 46vw, 46rem) 25rem at 110% 12rem, rgb(0 194 237 / 13%), transparent),
+      radial-gradient(ellipse clamp(22rem, 58vw, 58rem) 29rem at -8% 30%, rgb(28 105 237 / 12%), transparent),
+      radial-gradient(ellipse clamp(24rem, 60vw, 63rem) 32rem at 104% 53%, rgb(0 102 255 / 13%), transparent),
+      radial-gradient(ellipse clamp(22rem, 48vw, 52rem) 28rem at 0% 78%, rgb(0 165 229 / 11%), transparent),
+      linear-gradient(180deg, #f1f7ff 0%, #f9fcff 35%, #eff6ff 72%, #f4f8ff 100%);
+  }
+
+  .home-content > :global(.bl-home-section) {
+    border-bottom: 0;
+    background-color: transparent;
+  }
+
   @media (min-width: 1024px) {
     .home-content {
       --bl-home-content-width: 72rem;

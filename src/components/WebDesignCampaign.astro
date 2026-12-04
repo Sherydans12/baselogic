@@ -1,0 +1,942 @@
+---
+import {
+  ClipboardList, Eye, Gift, Globe2, Headset, Layers3, Mail, MapPin, MessageCircle,
+  MonitorSmartphone, Plus, Rocket, Search, ShieldCheck, Store,
+} from 'lucide-react';
+import WhatsAppIcon from './WhatsAppIcon.astro';
+import { webDesignFaqGroups, webDesignScope, type ServiceDetail } from '../data/services';
+
+interface Props {
+  service: ServiceDetail;
+  whatsappHref?: string;
+  contactHref: string;
+}
+
+const { service, whatsappHref, contactHref } = Astro.props;
+const heroImage = '/images/servicios/hero-navidad-colegio';
+const quoteScene = '/images/servicios/cotizacion-en-taller';
+const scopeIcons = {
+  responsive: MonitorSmartphone,
+  structure: Layers3,
+  contact: Mail,
+  seo: Search,
+  businessProfile: Store,
+  support: Headset,
+};
+const useIcons = [MonitorSmartphone, MapPin, ShieldCheck, Layers3];
+const webProcess = [
+  {
+    icon: MessageCircle,
+    title: 'Conversamos',
+    text: 'Revisamos qué ofrece tu negocio y qué te gustaría que hiciera una persona al visitar tu web.',
+    result: 'Objetivo del sitio',
+  },
+  {
+    icon: ClipboardList,
+    title: 'Acordamos el alcance',
+    text: 'Definimos las secciones, las funciones y los materiales necesarios para comenzar.',
+    result: 'Cotización y plazo',
+  },
+  {
+    icon: Eye,
+    title: 'Revisas el sitio',
+    text: 'Te mostramos una versión navegable para que revises los contenidos desde el celular y el computador.',
+    result: 'Vista previa para aprobar',
+  },
+  {
+    icon: Rocket,
+    title: 'Publicamos',
+    text: 'Conectamos el dominio y comprobamos que los enlaces y las vías de contacto funcionen.',
+    result: 'Sitio en línea',
+  },
+];
+---
+
+<div class="campaign-scroll-progress" aria-hidden="true"></div>
+
+<section class="campaign-hero" aria-labelledby="web-campaign-title">
+  <div class="campaign-hero__inner">
+    <div class="campaign-hero__copy">
+      <p class="campaign-offer__label"><Gift aria-hidden="true" /> Oferta de Navidad</p>
+      <h1 id="web-campaign-title">Páginas web para pymes y empresas en Chile</h1>
+      <p class="campaign-hero__intro">
+        Creamos sitios web modernos, rápidos y adaptados a celular para que tu empresa genere confianza y reciba más consultas.
+      </p>
+    </div>
+
+    <picture class="campaign-hero__art">
+      <source
+        media="(width < 64rem)"
+        srcset={`${heroImage}-vertical-640.webp 640w, ${heroImage}-vertical-1024.webp 1024w`}
+        sizes="(min-width: 544px) 544px, 100vw"
+        width="1024"
+        height="1536"
+      />
+      <img
+        src={`${heroImage}-1440.webp`}
+        srcset={`${heroImage}-1440.webp 1440w, ${heroImage}-2149.webp 2149w`}
+        sizes="100vw"
+        width="2149"
+        height="732"
+        alt="Sitio web del Colegio Conquistadores en un notebook y un teléfono."
+        fetchpriority="high"
+        decoding="async"
+      />
+    </picture>
+
+    <div class="campaign-hero__conversion">
+      <div class="campaign-offer">
+        <p class="campaign-offer__price"><span>Desde</span> <strong>$75.000 CLP</strong></p>
+        <p class="campaign-offer__domain"><Globe2 aria-hidden="true" /> Dominio .cl personalizado por 1 año incluido</p>
+      </div>
+
+      <div class="campaign-actions">
+        {whatsappHref && (
+          <a class="campaign-action campaign-action--primary" href={whatsappHref} target="_blank" rel="noopener noreferrer" data-whatsapp-quote-position="hero">
+            <WhatsAppIcon /> Cotizar por WhatsApp
+          </a>
+        )}
+        {!whatsappHref && <a class="campaign-action campaign-action--primary" href={contactHref}>Cotizar por formulario</a>}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="alcance" class="campaign-section campaign-scope" aria-labelledby="web-scope-title">
+  <div class="campaign-shell campaign-scope__grid">
+    <div class="campaign-scope__copy" data-campaign-reveal="0">
+      <h2 id="web-scope-title">Qué puede incluir tu sitio web</h2>
+      <p>Definimos el alcance en la cotización según el contenido y las funciones que necesite tu negocio.</p>
+    </div>
+    <ul class="campaign-scope__list" role="list">
+      {webDesignScope.map(({ id, text }, index) => {
+        const Icon = scopeIcons[id];
+        return (
+          <li class="campaign-scope__card" data-campaign-reveal={index % 2}>
+            <span class="campaign-scope__icon"><Icon aria-hidden="true" strokeWidth={1.65} /></span>
+            <span>{text}</span>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<section id="usos" class="campaign-section campaign-uses" aria-labelledby="web-uses-title">
+  <div class="campaign-shell campaign-uses__grid">
+    <header class="campaign-uses__copy" data-campaign-reveal="0">
+      <h2 id="web-uses-title">Un sitio que le sirve a tu negocio</h2>
+      <p>Para pymes, profesionales y empresas de servicios que quieren presentar lo que hacen y facilitar el contacto.</p>
+    </header>
+
+    <img
+      class="campaign-uses__image"
+      src={`${quoteScene}-640.webp`}
+      srcset={`${quoteScene}-640.webp 640w, ${quoteScene}-1200.webp 1200w`}
+      sizes="(min-width: 1280px) 700px, (min-width: 1024px) 56vw, (min-width: 640px) 608px, 100vw"
+      alt="La dueña de un taller revisa una cotización y muestras de tela con una clienta."
+      width="1200"
+      height="800"
+      loading="lazy"
+      decoding="async"
+      data-campaign-reveal="0"
+    />
+
+    <ul class="campaign-uses__list" role="list">
+      {service.useCases.map((item, index) => {
+        const Icon = useIcons[index] ?? MonitorSmartphone;
+        return (
+          <li data-campaign-reveal="0">
+            <span class="campaign-uses__icon"><Icon size={19} aria-hidden="true" /></span>
+            <span>{item}</span>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<section id="proceso" class="campaign-section campaign-process" aria-labelledby="web-process-title">
+  <div class="campaign-shell">
+    <h2 id="web-process-title" data-campaign-reveal="0">De la idea a tu sitio publicado</h2>
+    <ol class="campaign-process__steps" role="list">
+      {webProcess.map(({ icon: Icon, title, text, result }, index) => (
+        <li>
+          <span class="campaign-process__number" aria-hidden="true">{index + 1}</span>
+          <div class="campaign-process__card" data-campaign-reveal={index}>
+            <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
+            <h3>{title}</h3>
+            <p>{text}</p>
+            <span class="campaign-process__result">{result}</span>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<section id="preguntas-frecuentes" class="campaign-section campaign-faq" aria-labelledby="web-faq-title">
+  <div class="campaign-shell">
+    <h2 id="web-faq-title" data-campaign-reveal="0">Preguntas frecuentes</h2>
+    <div class="campaign-faq__groups">
+      {webDesignFaqGroups.map(({ id, title, questions }, index) => (
+        <section class="campaign-faq__group" aria-labelledby={`web-faq-${id}`} data-campaign-reveal={index}>
+          <h3 id={`web-faq-${id}`}>{title}</h3>
+          {questions.map(({ question, answer }) => (
+            <details name={`web-faq-${id}`} class="campaign-faq__item">
+              <summary>
+                <span>{question}</span>
+                <span class="campaign-faq__toggle" aria-hidden="true"><Plus size={17} /></span>
+              </summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </section>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section id="cotizar" class="campaign-section campaign-closing" aria-labelledby="web-closing-title">
+  <div class="campaign-shell">
+    <div class="campaign-closing__panel" data-campaign-reveal="0">
+      <div>
+        <h2 id="web-closing-title">Conversemos sobre tu proyecto</h2>
+        <p>Cuéntanos qué hace tu negocio y qué quieres lograr con tu sitio. Con esa información podemos definir el alcance, el plazo y el precio de tu cotización.</p>
+      </div>
+
+      <div class="campaign-actions campaign-closing__actions">
+        {whatsappHref && (
+          <a class="campaign-action campaign-action--primary" href={whatsappHref} target="_blank" rel="noopener noreferrer" data-whatsapp-quote-position="closing">
+            <WhatsAppIcon /> Cotizar por WhatsApp
+          </a>
+        )}
+        <a class:list={['campaign-action', whatsappHref ? 'campaign-action--secondary' : 'campaign-action--primary']} href={contactHref}>
+          <ClipboardList aria-hidden="true" /> {whatsappHref ? 'Prefiero cotizar por formulario' : 'Cotizar por formulario'}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const allowsMotion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  if (allowsMotion.matches && 'IntersectionObserver' in window && 'animate' in Element.prototype) {
+    const revealOnScroll = new IntersectionObserver((entries, observer) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+
+        const element = entry.target;
+        observer.unobserve(element);
+        if (!allowsMotion.matches) continue;
+
+        const step = Number(element.getAttribute('data-campaign-reveal'));
+        element.animate(
+          [{ opacity: 0.66, translate: '0 10px' }, { opacity: 1, translate: '0 0' }],
+          { duration: 380, delay: step * 45, easing: 'cubic-bezier(0.2, 0.65, 0.3, 1)', fill: 'backwards' },
+        );
+      }
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.campaign-web-page [data-campaign-reveal]').forEach((element) => {
+      revealOnScroll.observe(element);
+    });
+  }
+</script>
+
+<style>
+  :global(.campaign-web-page) {
+    background:
+      radial-gradient(ellipse 43rem 26rem at 100% 16%, #dce9ff 0%, transparent 100%),
+      radial-gradient(ellipse 48rem 29rem at 0% 32%, #e0ecff 0%, transparent 100%),
+      radial-gradient(ellipse 54rem 34rem at 100% 52%, #dceaff 0%, transparent 100%),
+      radial-gradient(ellipse 37rem 28rem at 0% 75%, #e0ecff 0%, transparent 100%),
+      linear-gradient(180deg, #eef0fa 0%, #f5f8fe 21%, #eff5ff 53%, #f8fbff 100%);
+  }
+
+  .campaign-scroll-progress {
+    display: none;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    height: 3px;
+    background: linear-gradient(90deg, #0754c9, #19b9ed);
+    transform-origin: left;
+    pointer-events: none;
+  }
+
+  .campaign-shell {
+    margin-inline: auto;
+    max-width: 80rem;
+    padding-inline: 1.25rem;
+  }
+
+  .campaign-hero {
+    background: #eef0fa;
+    color: #0b2347;
+  }
+
+  .campaign-hero__inner {
+    padding-block: 1.75rem 1.75rem;
+  }
+
+  .campaign-hero__copy,
+  .campaign-hero__conversion {
+    width: min(100% - 2.5rem, 34rem);
+    margin-inline: auto;
+  }
+
+  .campaign-hero__art {
+    display: block;
+    width: min(100%, 34rem);
+    aspect-ratio: 32 / 23;
+    margin-inline: auto;
+    mask-image: linear-gradient(transparent, #000 8%, #000 86%, transparent);
+  }
+
+  .campaign-hero__art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 51%;
+  }
+
+  .campaign-hero h1 {
+    margin-top: clamp(0.75rem, 0.9vw, 1.125rem);
+    max-width: 25ch;
+    font-size: clamp(1.875rem, 4.5vw, 2.25rem);
+    font-weight: 800;
+    letter-spacing: -0.055em;
+    line-height: 1.03;
+    text-wrap: balance;
+  }
+
+  .campaign-hero__intro {
+    color: #354764;
+    max-width: 57ch;
+    margin-top: clamp(0.9rem, 1.05vw, 1.3rem);
+    font-size: clamp(0.938rem, 1.2vw, 1.125rem);
+    line-height: 1.45;
+  }
+
+  .campaign-offer {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+  }
+
+  .campaign-offer__label,
+  .campaign-offer__domain {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 650;
+    line-height: 1.25;
+  }
+
+  .campaign-offer__label {
+    width: fit-content;
+    padding: 0.38em 0.85em;
+    border-radius: 999px;
+    background: #0b284e;
+    color: white;
+    font-size: 0.875rem;
+  }
+
+  .campaign-offer__label :global(svg),
+  .campaign-offer__domain :global(svg),
+  .campaign-action :global(svg) {
+    width: 1.2em;
+    height: 1.2em;
+    flex-shrink: 0;
+  }
+
+  .campaign-offer__price {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.625rem;
+    font-size: clamp(1.063rem, 1.35vw, 1.375rem);
+    font-weight: 800;
+  }
+
+  .campaign-offer__price strong {
+    padding: 0.12em 0.56em 0.16em;
+    border-radius: 999px;
+    background: linear-gradient(155deg, #254f77, #092348 65%);
+    color: white;
+    font-size: clamp(1.75rem, 2.55vw, 3rem);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -0.055em;
+    white-space: nowrap;
+  }
+
+  .campaign-offer__domain {
+    font-size: clamp(0.875rem, 1vw, 1rem);
+  }
+
+  .campaign-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    margin-top: 1rem;
+  }
+
+  .campaign-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid transparent;
+    border-radius: 0.625rem;
+    font-size: clamp(0.875rem, 0.9vw, 1rem);
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+
+  .campaign-action:focus-visible {
+    outline: 2px solid #0754c9;
+    outline-offset: 4px;
+  }
+
+  .campaign-action--primary {
+    background: #0059ef;
+    color: white;
+  }
+
+  .campaign-action--primary:hover {
+    background: #0647b2;
+  }
+
+  .campaign-action--secondary {
+    border-color: #0b284e;
+    background: #f5f6fc;
+    color: #0b2347;
+  }
+
+  .campaign-action--secondary:hover {
+    border-color: #0754c9;
+    background: #e5edff;
+  }
+
+  .campaign-closing__panel {
+    display: grid;
+    align-items: center;
+    gap: clamp(1.25rem, 3vw, 2.75rem);
+    padding: clamp(1.5rem, 4vw, 3.75rem);
+    border: 1px solid #c9def9;
+    border-radius: clamp(1.25rem, 2.75vw, 2rem);
+    background:
+      radial-gradient(ellipse 65% 105% at 96% 1%, #d9edff, transparent),
+      linear-gradient(140deg, #fcfdff, #eaf3ff);
+    box-shadow: 0 15px 38px -28px rgb(27 79 148 / 45%);
+  }
+
+  .campaign-closing__panel h2 {
+    max-width: 20ch;
+  }
+
+  .campaign-closing__actions {
+    margin-top: 0;
+  }
+
+  .campaign-section {
+    scroll-margin-top: 6rem;
+    padding-block: clamp(2.75rem, 5.4vw, 5rem);
+    color: #0b1a39;
+  }
+
+  .campaign-closing {
+    padding-block: clamp(1.25rem, 3vw, 2.5rem) clamp(1.75rem, 4vw, 3.5rem);
+  }
+
+  .campaign-section h2 {
+    font-size: clamp(1.75rem, 4vw, 2.65rem);
+    font-weight: 825;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .campaign-section p {
+    margin-top: 0.75rem;
+    color: #405779;
+    max-width: 55ch;
+    line-height: 1.65;
+  }
+
+  .campaign-scope {
+    padding-block: clamp(3rem, 6.6vw, 6rem);
+  }
+
+  .campaign-scope__grid {
+    display: grid;
+    align-items: center;
+    gap: clamp(1.875rem, 3vw, 2.625rem);
+  }
+
+  .campaign-scope__copy::before {
+    display: block;
+    width: 3.75rem;
+    height: 0.25rem;
+    margin-bottom: 1rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #0876ed, #92d3ff);
+    content: '';
+  }
+
+  .campaign-scope__list {
+    display: grid;
+    gap: clamp(0.75rem, 1.85vw, 1.5rem);
+  }
+
+  .campaign-scope__card {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.875rem, 1.65vw, 1.5rem);
+    min-block-size: clamp(4.75rem, 10vw, 8rem);
+    padding: clamp(0.875rem, 1.7vw, 1.5rem);
+    border: 1px solid rgb(255 255 255 / 85%);
+    border-radius: clamp(0.875rem, 1.45vw, 1.25rem);
+    background: #fbfdff;
+    box-shadow: 0 10px 20px -10px rgb(27 79 148 / 28%);
+    font-size: clamp(0.938rem, 1.48vw, 1.25rem);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+
+  .campaign-scope__icon {
+    display: grid;
+    width: clamp(2.75rem, 5.7vw, 4.75rem);
+    aspect-ratio: 1;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 0.95rem;
+    background: linear-gradient(145deg, #eef5ff, #e1edfc);
+    color: #095bca;
+  }
+
+  .campaign-scope__icon :global(svg) {
+    width: 56%;
+    height: 56%;
+  }
+
+  .campaign-uses__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'intro' 'art' 'benefits';
+  }
+
+  .campaign-uses__copy {
+    grid-area: intro;
+    position: relative;
+    z-index: 1;
+  }
+
+  .campaign-uses__copy h2 {
+    max-width: 22ch;
+  }
+
+  .campaign-uses__image {
+    grid-area: art;
+    width: min(100% + 2.5rem, 38rem);
+    max-width: none;
+    height: auto;
+    justify-self: center;
+    mask-image: linear-gradient(transparent, #000 12%, #000 76%, transparent),
+      linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    mask-composite: intersect;
+  }
+
+  .campaign-uses__list {
+    grid-area: benefits;
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 0.625rem;
+    margin-top: -1rem;
+  }
+
+  .campaign-uses__list li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.375rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #dbe8f8;
+    border-radius: 0.875rem;
+    background: rgb(255 255 255 / 76%);
+    font-size: 0.938rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .campaign-uses__icon {
+    display: grid;
+    width: 2.125rem;
+    aspect-ratio: 1;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 0.625rem;
+    background: #eaf2ff;
+    color: #0b58ca;
+  }
+
+  .campaign-process__steps {
+    --step-gap: clamp(0.875rem, 2vw, 1.5rem);
+    --step-marker: 2.625rem;
+    display: grid;
+    gap: var(--step-gap);
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .campaign-process__steps li {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--step-marker) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(0.625rem, 1.5vw, 1rem);
+  }
+
+  .campaign-process__steps li:not(:last-child)::after {
+    position: absolute;
+    top: var(--step-marker);
+    bottom: calc(-1 * var(--step-gap));
+    left: calc(var(--step-marker) / 2);
+    width: 2px;
+    background: linear-gradient(#7cb2f7, #c4dbfa);
+    content: '';
+  }
+
+  .campaign-process__number {
+    display: grid;
+    width: var(--step-marker);
+    height: var(--step-marker);
+    place-items: center;
+    border: 1px solid #bfd6f4;
+    border-radius: 50%;
+    background: #fbfdff;
+    color: #0754c9;
+    font-size: 0.875rem;
+    font-weight: 800;
+  }
+
+  .campaign-process__steps li:last-child .campaign-process__number {
+    border-color: #0b58ca;
+    background: #0b58ca;
+    color: #fff;
+  }
+
+  .campaign-process__card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: clamp(0.875rem, 1.7vw, 1.375rem);
+    border: 1px solid #dbe8fa;
+    border-radius: 1rem;
+    background: rgb(255 255 255 / 80%);
+    box-shadow: 0 12px 25px -19px rgb(24 77 151 / 32%);
+  }
+
+  .campaign-process__card :global(svg) {
+    color: #0754c9;
+  }
+
+  .campaign-process__card h3 {
+    margin-top: 0.625rem;
+    font-size: 1.125rem;
+    font-weight: 750;
+    line-height: 1.25;
+  }
+
+  .campaign-process__card p {
+    flex: 1;
+    margin-top: 0.375rem;
+    font-size: 0.875rem;
+  }
+
+  .campaign-process__result {
+    display: inline-block;
+    margin-top: 0.875rem;
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.5rem;
+    background: #eaf3ff;
+    color: #0c4caa;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .campaign-faq__groups {
+    display: grid;
+    align-items: start;
+    gap: clamp(1rem, 2.2vw, 1.75rem);
+    margin-top: 1.5rem;
+  }
+
+  .campaign-faq__group {
+    padding: clamp(0.875rem, 2vw, 1.5rem);
+    border: 1px solid #dce8f8;
+    border-radius: 1.125rem;
+    background: rgb(255 255 255 / 82%);
+  }
+
+  .campaign-faq__group h3 {
+    margin-bottom: 0.625rem;
+    color: #174c9a;
+    font-size: 0.938rem;
+    font-weight: 750;
+  }
+
+  .campaign-faq__item {
+    border-top: 1px solid #e0ebf9;
+  }
+
+  .campaign-faq__item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    padding-block: 0.65rem;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .campaign-faq__item summary:hover,
+  .campaign-faq__item[open] summary {
+    color: #0754c9;
+  }
+
+  .campaign-faq__item summary:focus-visible {
+    outline: 2px solid #0754c9;
+    outline-offset: 2px;
+  }
+
+  .campaign-faq__item p {
+    margin-top: 0;
+    padding-bottom: 1rem;
+    font-size: 0.938rem;
+  }
+
+  .campaign-faq__toggle {
+    display: grid;
+    width: 1.875rem;
+    height: 1.875rem;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 50%;
+    background: #eaf3ff;
+    color: #0754c9;
+  }
+
+  .campaign-faq__item[open] .campaign-faq__toggle :global(svg) {
+    transform: rotate(45deg);
+  }
+
+  @media (min-width: 640px) {
+    .campaign-hero__art {
+      mask-image: linear-gradient(transparent, #000 8%, #000 86%, transparent),
+        linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+      mask-composite: intersect;
+    }
+
+    .campaign-actions {
+      flex-flow: row wrap;
+    }
+
+    .campaign-scope__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 768px) {
+    .campaign-shell {
+      padding-inline: 2rem;
+    }
+  }
+
+  @media (min-width: 840px) {
+    .campaign-faq__groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .campaign-closing__panel {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
+    }
+
+    .campaign-closing__actions {
+      flex-direction: column;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .campaign-scope__grid {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.98fr);
+    }
+
+    .campaign-scope__card {
+      min-block-size: 6.25rem;
+      padding: 1rem 1.125rem;
+      gap: 0.875rem;
+    }
+
+    .campaign-scope__icon {
+      width: 2.875rem;
+      border-radius: 0.75rem;
+    }
+
+    .campaign-scope__icon :global(svg) {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+
+    .campaign-uses__grid {
+      grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+      grid-template-areas: 'intro art' 'benefits art';
+      grid-template-rows: auto auto;
+      column-gap: clamp(1rem, 2vw, 2rem);
+      align-items: center;
+    }
+
+    .campaign-uses__copy {
+      align-self: end;
+    }
+
+    .campaign-uses__image {
+      width: 108%;
+    }
+
+    .campaign-uses__list {
+      align-self: start;
+      margin-top: 1.25rem;
+    }
+
+    .campaign-process__steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .campaign-process__steps li {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: var(--step-marker) 1fr;
+      align-items: stretch;
+    }
+
+    .campaign-process__steps li:not(:last-child)::after {
+      inset: calc(var(--step-marker) / 2) calc(-1 * var(--step-gap)) auto var(--step-marker);
+      width: auto;
+      height: 2px;
+      background: linear-gradient(90deg, #7cb2f7, #c4dbfa);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .campaign-faq__toggle :global(svg) {
+      transition: transform 160ms ease;
+    }
+
+    .campaign-faq__item[open] p {
+      animation: campaign-answer-in 200ms ease-out both;
+    }
+
+    @supports (animation-timeline: scroll(root block)) {
+      .campaign-scroll-progress {
+        display: block;
+        animation: campaign-progress linear both;
+        animation-duration: auto;
+        animation-timeline: scroll(root block);
+      }
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .campaign-scope__card,
+    .campaign-uses__list li,
+    .campaign-process__card {
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .campaign-scope__card:hover,
+    .campaign-uses__list li:hover,
+    .campaign-process__card:hover {
+      transform: translateY(-2px);
+      border-color: #aecdf4;
+      box-shadow: 0 11px 22px -13px rgb(24 77 151 / 34%);
+    }
+  }
+
+  @keyframes campaign-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  @keyframes campaign-answer-in {
+    from { opacity: 0.55; translate: 0 -3px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  @media (min-width: 64rem) {
+    .campaign-hero {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      align-items: center;
+      min-height: clamp(24rem, 32vw, 40rem);
+    }
+
+    .campaign-hero__inner {
+      width: min(83%, 102rem);
+      margin-inline: auto;
+      padding-block: clamp(2.35rem, 3.15vw, 4rem);
+    }
+
+    .campaign-hero__copy,
+    .campaign-hero__conversion {
+      width: min(40vw, 43rem);
+      margin-inline: 0;
+    }
+
+    .campaign-hero__conversion {
+      margin-top: 1.25rem;
+    }
+
+    .campaign-hero h1 {
+      font-size: clamp(2.125rem, 2.8vw, 3rem);
+    }
+
+    .campaign-offer__label {
+      font-size: 0.938rem;
+    }
+
+    .campaign-hero__art {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      width: 100%;
+      aspect-ratio: auto;
+      mask-image: none;
+    }
+
+    .campaign-hero__art img {
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .campaign-action {
+      transition: none;
+    }
+  }
+</style>

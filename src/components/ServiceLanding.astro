@@ -7,6 +7,7 @@ import Breadcrumbs from './Breadcrumbs.astro';
 import HomeFaqSection from './HomeFaqSection.astro';
 import RelatedItems from './RelatedItems.astro';
 import ContactBand from './ContactBand.astro';
+import WebDesignCampaign from './WebDesignCampaign.astro';
 import { services, serviceProcess } from '../data/services';
 import { serviceVisuals } from '../data/serviceVisuals';
 import type { ServiceVisualId } from '../data/serviceVisuals';
@@ -30,6 +31,7 @@ if (!service?.detailTitle || !visual) {
 }
 
 const ServiceIcon = visual.icon;
+const isWebDesignCampaign = service.id === 'paginas-web';
 const contactHref = `/contacto?servicio=${encodeURIComponent(service.id)}#formulario`;
 const whatsappQuoteHref = whatsappQuoteMessage && createWhatsappHref(whatsappQuoteMessage);
 const mailHref = createContactMailtoHref(service.whatsappMessage);
@@ -58,9 +60,17 @@ const schema = [
   whatsappQuoteTracking={Boolean(whatsappQuoteHref)}
 >
   <SiteHeader />
-  <main>
-    <Breadcrumbs items={breadcrumbItems} />
+  <main class:list={[isWebDesignCampaign && 'campaign-web-page']}>
+    <Breadcrumbs
+      items={breadcrumbItems}
+      containerClass={isWebDesignCampaign
+        ? 'mx-auto w-[min(100%-2.5rem,34rem)] pb-2 min-[64rem]:w-[min(83%,102rem)]'
+        : undefined}
+    />
 
+    {isWebDesignCampaign ? (
+      <WebDesignCampaign service={service} whatsappHref={whatsappQuoteHref} contactHref={contactHref} />
+    ) : (<>
     <section class="border-b border-[#dce8f8] bg-[#f7faff] py-10 sm:py-12 lg:py-14">
       <div class="mx-auto grid max-w-7xl items-center gap-9 px-5 md:px-8 lg:grid-cols-[1fr_0.92fr] lg:gap-14">
         <div>
@@ -218,16 +228,20 @@ const schema = [
       </div>
     </section>
 
-    <HomeFaqSection faqs={service.faqs} />
-    <RelatedItems items={relatedItems} title="También puede interesarte" />
-    <ContactBand
-      title="Conversemos sobre tu proyecto"
-      text="Cuéntanos qué necesita tu negocio y te orientamos con una alternativa clara, realista y preparada para evolucionar."
-      primaryLabel={service.primaryCta}
-      primaryHref={contactHref}
-      secondaryLabel={service.secondaryCta}
-      whatsappMessage={service.whatsappMessage}
-    />
+    </>)}
+
+    {!isWebDesignCampaign && <HomeFaqSection faqs={service.faqs} />}
+    <RelatedItems items={relatedItems} title="También puede interesarte" blendWithPage={isWebDesignCampaign} />
+    {!isWebDesignCampaign && (
+      <ContactBand
+        title="Conversemos sobre tu proyecto"
+        text="Cuéntanos qué necesita tu negocio y te orientamos con una alternativa clara, realista y preparada para evolucionar."
+        primaryLabel={service.primaryCta}
+        primaryHref={contactHref}
+        secondaryLabel={service.secondaryCta}
+        whatsappMessage={service.whatsappMessage}
+      />
+    )}
   </main>
   <SiteFooter />
   {whatsappQuoteHref && tracking.enabled && (
@@ -238,7 +252,7 @@ const schema = [
           ? event.target.closest('a[data-whatsapp-quote-position]')
           : null;
         const position = link?.dataset.whatsappQuotePosition;
-        if (position !== 'hero' && position !== 'floating') return;
+        if (position !== 'hero' && position !== 'floating' && position !== 'closing') return;
 
         window.gtag?.('event', 'whatsapp_quote_click', {
           send_to: measurementId,
